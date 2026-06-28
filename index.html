@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 11 · Seguridad y Control de Acceso · Base de Datos II</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --primary: #6c63ff;
+    --primary-light: #e8e6ff;
+    --accent1: #ff6b9d;
+    --accent2: #43d9ad;
+    --accent3: #ffd166;
+    --accent4: #ef8354;
+    --accent5: #4cc9f0;
+    --accent6: #a8dadc;
+    --text: #2d2d42;
+    --text-muted: #7c7c99;
+    --card-shadow: 0 4px 24px rgba(108,99,255,0.10);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #6c63ff 0%, #a78bfa 50%, #4cc9f0 100%);
+    padding: 60px 24px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-badge { display:inline-block; background:rgba(255,255,255,0.2); color:#fff; padding:6px 18px; border-radius:50px; font-size:0.8rem; font-weight:600; letter-spacing:1px; margin-bottom:16px; backdrop-filter:blur(8px); }
+  .hero h1 { font-size:clamp(2rem,5vw,3.2rem); color:#fff; font-weight:800; line-height:1.1; margin-bottom:14px; }
+  .hero h1 span { background:rgba(255,255,255,0.25); padding:0 8px; border-radius:8px; }
+  .hero p { color:rgba(255,255,255,0.85); font-size:1rem; max-width:580px; margin:0 auto 28px; font-weight:300; }
+  .hero-meta { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; }
+  .hero-meta span { background:rgba(255,255,255,0.18); color:#fff; padding:8px 18px; border-radius:50px; font-size:0.82rem; font-weight:500; backdrop-filter:blur(8px); }
+
+  /* ── STICKY NAV ── */
+  .sticky-nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(255,255,255,0.95);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid #e8e6ff;
+    padding:0 24px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+  }
+  .sticky-nav ul { display:flex; list-style:none; gap:4px; overflow-x:auto; padding:10px 0; max-width:1100px; margin:0 auto; }
+  .sticky-nav a { display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:50px; font-size:0.8rem; font-weight:600; color:var(--text-muted); text-decoration:none; transition:all .2s; white-space:nowrap; }
+  .sticky-nav a:hover, .sticky-nav a.active { background:var(--primary); color:#fff; }
+
+  /* ── MAIN ── */
+  .main { max-width:1100px; margin:0 auto; padding:40px 20px 80px; }
+
+  /* ── SECTION HEADER ── */
+  .section-header { display:flex; align-items:center; gap:14px; margin-bottom:28px; padding-bottom:12px; border-bottom:3px solid; }
+  .section-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+  .section-header h2 { font-size:1.4rem; font-weight:700; }
+  .section-header p { font-size:0.85rem; color:var(--text-muted); margin-top:2px; }
+
+  /* ── INFOGRAFIA CARD ── */
+  .infografia-section { margin-bottom:64px; }
+  .infografia-hero {
+    border-radius:var(--radius);
+    padding:36px;
+    margin-bottom:24px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    align-items:center;
+  }
+  .infografia-title { font-size:1.8rem; font-weight:800; line-height:1.2; margin-bottom:10px; }
+  .infografia-subtitle { font-size:0.9rem; font-weight:400; opacity:0.8; line-height:1.5; }
+  .infografia-visual { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .info-pill { background:rgba(255,255,255,0.9); border-radius:12px; padding:14px 16px; font-size:0.82rem; font-weight:600; color:var(--text); display:flex; align-items:center; gap:8px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+  .info-pill .dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  .points-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  .point-card {
+    background:var(--surface);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--card-shadow);
+    border-top:4px solid;
+    transition:transform .2s, box-shadow .2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .point-card:hover { transform:translateY(-4px); box-shadow:0 8px 32px rgba(108,99,255,0.15); }
+  .point-card::after { content:''; position:absolute; right:-20px; bottom:-20px; width:80px; height:80px; border-radius:50%; opacity:0.07; }
+  .point-num { font-size:0.7rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; }
+  .point-card h3 { font-size:1rem; font-weight:700; margin-bottom:8px; }
+  .point-card p { font-size:0.82rem; color:var(--text-muted); line-height:1.55; }
+  .point-icon { font-size:1.6rem; margin-bottom:10px; }
+
+  /* ── PROJECT CARDS ── */
+  .projects-section { margin-bottom:64px; }
+  .projects-grid { display:grid; gap:20px; }
+  .project-card {
+    background:var(--surface);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--card-shadow);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .project-card:hover { transform:translateY(-3px); box-shadow:0 8px 32px rgba(0,0,0,0.12); }
+  .project-header { padding:20px 24px 16px; display:flex; align-items:flex-start; gap:14px; }
+  .proj-num { min-width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800; color:#fff; letter-spacing:.5px; flex-shrink:0; }
+  .proj-title { font-size:1rem; font-weight:700; margin-bottom:4px; }
+  .proj-tag { display:inline-block; font-size:0.7rem; font-weight:600; padding:3px 10px; border-radius:50px; letter-spacing:.5px; }
+  .project-body { padding:0 24px 20px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .proj-block { background:var(--bg); border-radius:12px; padding:14px 16px; }
+  .proj-block-label { font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+  .proj-block p { font-size:0.82rem; color:var(--text-muted); line-height:1.5; }
+  .proj-block.full { grid-column:1/-1; }
+  code, .code-block { font-family:'Fira Code', monospace; }
+  .code-block {
+    background:#1e1e2e;
+    color:#cdd6f4;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:0.78rem;
+    line-height:1.6;
+    overflow-x:auto;
+    white-space:pre;
+  }
+  .kw { color:#89b4fa; }
+  .fn { color:#cba6f7; }
+  .str { color:#a6e3a1; }
+  .cm { color:#6c7086; font-style:italic; }
+  .val { color:#fab387; }
+
+  .good-practices { display:flex; flex-wrap:wrap; gap:8px; padding:0 24px 20px; }
+  .gp-badge { font-size:0.75rem; font-weight:600; padding:5px 12px; border-radius:50px; }
+
+  /* ── TABS ── */
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  .tab-btn { padding:7px 16px; border:none; border-radius:50px; font-family:'Poppins',sans-serif; font-size:0.8rem; font-weight:600; cursor:pointer; transition:all .2s; }
+
+  /* ── COLORS per section ── */
+  /* S1 Autenticacion - violet */
+  .s1 { --c:#6c63ff; --cl:#e8e6ff; }
+  /* S2 Cuentas - pink */
+  .s2 { --c:#ff6b9d; --cl:#ffe0ee; }
+  /* S3 Roles - green */
+  .s3 { --c:#43d9ad; --cl:#d9f7ee; }
+  /* S4 Grant - amber */
+  .s4 { --c:#f9a825; --cl:#fff8e1; }
+  /* S5 Cifrado - blue */
+  .s5 { --c:#4cc9f0; --cl:#e0f7fd; }
+  /* S6 Auditoria - coral */
+  .s6 { --c:#ef8354; --cl:#fdeee7; }
+
+  .section-header { border-color:var(--c); }
+  .section-icon { background:var(--cl); color:var(--c); }
+  .section-header h2 { color:var(--c); }
+  .point-card { border-color:var(--c); }
+  .point-card::after { background:var(--c); }
+  .point-num { color:var(--c); }
+  .proj-num { background:var(--c); }
+  .proj-tag { background:var(--cl); color:var(--c); }
+  .proj-block-label { color:var(--c); }
+  .tab-btn.active, .tab-btn:hover { background:var(--c); color:#fff; }
+  .tab-btn { background:var(--cl); color:var(--c); }
+  .gp-badge { background:var(--cl); color:var(--c); }
+  .infografia-hero { background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff)); color:#fff; }
+  .infografia-title { color:#fff; }
+  .infografia-subtitle { color:rgba(255,255,255,0.85); }
+
+  /* ── JUSTIFY CONTENT ── */
+  .tech-pill { display:inline-flex; align-items:center; gap:6px; background:var(--primary-light); color:var(--primary); padding:4px 12px; border-radius:50px; font-size:0.75rem; font-weight:600; margin:3px; }
+
+  .footer { background:#2d2d42; color:rgba(255,255,255,0.7); text-align:center; padding:32px 24px; font-size:0.85rem; }
+  .footer strong { color:#fff; }
+
+  @media(max-width:700px) {
+    .infografia-hero { grid-template-columns:1fr; }
+    .project-body { grid-template-columns:1fr; }
+    .infografia-visual { grid-template-columns:1fr; }
+    .hero-meta { flex-direction:column; align-items:center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">📚 Base de Datos II · UPLA · Semana 11</div>
+  <h1>Seguridad y <span>Control de Acceso</span></h1>
+  <p>Implementación de mecanismos de seguridad, autenticación, autorización, cifrado y auditoría en la base de datos <strong style="color:#fff">GradosTítulos</strong></p>
+  <div class="hero-meta">
+    <span>🗄️ BD GradosTítulos</span>
+    <span>⚙️ SQL Server · T-SQL</span>
+    <span>👨‍🏫 Mg. Ing. Raúl Fernández</span>
+    <span>🔒 6 Temas · 18 Proyectos</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="sticky-nav">
+  <ul>
+    <li><a href="#t1">🔐 Autenticación SQL</a></li>
+    <li><a href="#t2">👤 Cuentas de Servicio</a></li>
+    <li><a href="#t3">🎭 Roles</a></li>
+    <li><a href="#t4">🛡️ GRANT/DENY/REVOKE</a></li>
+    <li><a href="#t5">🔒 Cifrado TDE</a></li>
+    <li><a href="#t6">📋 Auditoría</a></li>
+  </ul>
+</nav>
+
+<main class="main">
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TEMA 1: AUTENTICACIÓN -->
+<!-- ═══════════════════════════════════════════════ -->
+<section id="t1" class="infografia-section s1">
+  <div class="section-header">
+    <div class="section-icon">🔐</div>
+    <div>
+      <h2>TEMA 1 · Autenticación SQL y Windows</h2>
+      <p>Diferencias y prácticas seguras de acceso a SQL Server</p>
+    </div>
+  </div>
+
+  <div class="infografia-hero">
+    <div>
+      <div class="infografia-title">¿Cómo accedes a SQL Server?</div>
+      <div class="infografia-subtitle">Existen dos modos de autenticación: Windows (integrado con Active Directory) y SQL Server (usuario + contraseña). Conocer cuándo usar cada uno es clave para la seguridad.</div>
+    </div>
+    <div class="infografia-visual">
+      <div class="info-pill"><div class="dot" style="background:#6c63ff"></div>Windows Auth → más seguro</div>
+      <div class="info-pill"><div class="dot" style="background:#a78bfa"></div>SQL Auth → flexible</div>
+      <div class="info-pill"><div class="dot" style="background:#4cc9f0"></div>Modo Mixto → ambos</div>
+      <div class="info-pill"><div class="dot" style="background:#43d9ad"></div>Buenas prácticas → least privilege</div>
+    </div>
+  </div>
+
+  <div class="points-grid">
+    <div class="point-card">
+      <div class="point-icon">🪟</div>
+      <div class="point-num">Modo 01</div>
+      <h3>Autenticación Windows</h3>
+      <p>Usa las credenciales del sistema operativo. Es la opción más segura porque delega la autenticación a Active Directory. Ideal para usuarios internos de la universidad.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🔑</div>
+      <div class="point-num">Modo 02</div>
+      <h3>Autenticación SQL Server</h3>
+      <p>Usuario y contraseña propios de SQL Server. Necesario para consultores externos o aplicaciones que no forman parte del dominio institucional.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">⚖️</div>
+      <div class="point-num">Modo 03</div>
+      <h3>Modo Mixto</h3>
+      <p>Habilita ambos tipos de autenticación. Permite que personal interno use Windows Auth y los consultores externos usen SQL Auth en la misma instancia.</p>
+    </div>
+  </div>
+
+  <!-- PROYECTOS -->
+  <div class="projects-section" style="margin-top:32px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--c)">⚡ Proyectos del Tema 1</div>
+    <div class="projects-grid">
+
+      <!-- P1 -->
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P1</div>
+          <div>
+            <div class="proj-title">Implementación de acceso mixto para personal académico y administrativo</div>
+            <span class="proj-tag">Autenticación Mixta</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block">
+            <div class="proj-block-label">📋 Enunciado</div>
+            <p>Los trabajadores internos acceden con Windows Auth; los consultores externos con SQL Auth. Diseña e implementa una estrategia de autenticación mixta.</p>
+          </div>
+          <div class="proj-block">
+            <div class="proj-block-label">🎯 Justificación</div>
+            <p>El modo mixto combina la seguridad de Active Directory para el personal interno con la flexibilidad de SQL Login para terceros externos.</p>
+          </div>
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- Habilitar modo mixto (vía registry o SSMS)</span>
+<span class="cm">-- Crear login Windows para personal interno</span>
+<span class="kw">USE</span> master;
+<span class="kw">CREATE</span> <span class="fn">LOGIN</span> [UPLA\personal_academico]
+    <span class="kw">FROM</span> WINDOWS
+    <span class="kw">WITH</span> DEFAULT_DATABASE = GradosTitulos;
+
+<span class="cm">-- Crear login SQL para consultores externos</span>
+<span class="kw">CREATE</span> <span class="fn">LOGIN</span> consultor_externo
+    <span class="kw">WITH</span> PASSWORD = <span class="str">'C0nsult@r$2024!'</span>,
+         DEFAULT_DATABASE = GradosTitulos,
+         CHECK_POLICY = <span class="kw">ON</span>,
+         CHECK_EXPIRATION = <span class="kw">ON</span>;
+
+<span class="cm">-- Crear usuarios en la base de datos</span>
+<span class="kw">USE</span> GradosTitulos;
+<span class="kw">CREATE</span> <span class="fn">USER</span> personal_academico
+    <span class="kw">FOR</span> <span class="fn">LOGIN</span> [UPLA\personal_academico];
+<span class="kw">CREATE</span> <span class="fn">USER</span> consultor_externo
+    <span class="kw">FOR</span> <span class="fn">LOGIN</span> consultor_externo;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Política de contraseñas activada</span>
+          <span class="gp-badge">✅ CHECK_EXPIRATION habilitado</span>
+          <span class="gp-badge">✅ Windows Auth para internos</span>
+          <span class="gp-badge">✅ SQL Auth para externos</span>
+        </div>
+      </div>
+
+      <!-- P2 -->
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P2</div>
+          <div>
+            <div class="proj-title">Gestión de accesos para miembros del Jurado de Tesis</div>
+            <span class="proj-tag">Acceso Diferenciado</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block">
+            <div class="proj-block-label">📋 Enunciado</div>
+            <p>Los miembros del jurado acceden solo a información de tesis y sustentaciones. Configura accesos diferenciados usando Windows y SQL Auth.</p>
+          </div>
+          <div class="proj-block">
+            <div class="proj-block-label">🎯 Justificación</div>
+            <p>El principio de mínimo privilegio garantiza que cada usuario solo vea los datos necesarios para su función, reduciendo la superficie de ataque.</p>
+          </div>
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Login para jurado (Windows)</span>
+<span class="kw">CREATE</span> <span class="fn">LOGIN</span> [UPLA\jurado_tesis]
+    <span class="kw">FROM</span> WINDOWS WITH DEFAULT_DATABASE = GradosTitulos;
+<span class="kw">CREATE</span> <span class="fn">USER</span> jurado_tesis <span class="kw">FOR</span> <span class="fn">LOGIN</span> [UPLA\jurado_tesis];
+
+<span class="cm">-- Dar acceso solo a tablas del esquema Academico</span>
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Academico <span class="kw">TO</span> jurado_tesis;
+<span class="cm">-- Denegar acceso a datos personales sensibles</span>
+<span class="kw">DENY</span> <span class="fn">SELECT</span> <span class="kw">ON</span> Academico.Estudiante(dni,telefono)
+    <span class="kw">TO</span> jurado_tesis;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Principio de mínimo privilegio</span>
+          <span class="gp-badge">✅ DENY sobre columnas sensibles</span>
+        </div>
+      </div>
+
+      <!-- P3 -->
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P3</div>
+          <div>
+            <div class="proj-title">Gestión de accesos para cuentas SQL Server</div>
+            <span class="proj-tag">Política de Seguridad</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block">
+            <div class="proj-block-label">📋 Enunciado</div>
+            <p>La Oficina de TI requiere aplicar políticas estrictas para las cuentas SQL Server que administran los trámites de grados y títulos.</p>
+          </div>
+          <div class="proj-block">
+            <div class="proj-block-label">🎯 Justificación</div>
+            <p>Las políticas de contraseña y expiración de SQL Server refuerzan la seguridad reduciendo el riesgo de accesos no autorizados por contraseñas débiles o antiguas.</p>
+          </div>
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- Aplicar políticas estrictas</span>
+<span class="kw">CREATE</span> <span class="fn">LOGIN</span> admin_tramites
+    <span class="kw">WITH</span> PASSWORD = <span class="str">'Tr@m1t3s$2024!'</span>,
+         CHECK_POLICY = <span class="kw">ON</span>,
+         CHECK_EXPIRATION = <span class="kw">ON</span>,
+         DEFAULT_DATABASE = GradosTitulos;
+
+<span class="cm">-- Modificar login existente para aplicar política</span>
+<span class="kw">ALTER</span> <span class="fn">LOGIN</span> admin_tramites
+    <span class="kw">WITH</span> CHECK_POLICY = <span class="kw">ON</span>,
+         CHECK_EXPIRATION = <span class="kw">ON</span>;
+
+<span class="cm">-- Verificar estado de logins</span>
+<span class="kw">SELECT</span> name, is_policy_checked,
+       is_expiration_checked, is_disabled
+<span class="kw">FROM</span> sys.sql_logins
+<span class="kw">WHERE</span> name <span class="kw">LIKE</span> <span class="str">'%tramite%'</span>;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ CHECK_POLICY activado</span>
+          <span class="gp-badge">✅ Contraseñas complejas</span>
+          <span class="gp-badge">✅ Monitoreo de estado</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TEMA 2: CUENTAS DE SERVICIO -->
+<!-- ═══════════════════════════════════════════════ -->
+<section id="t2" class="infografia-section s2">
+  <div class="section-header">
+    <div class="section-icon">👤</div>
+    <div>
+      <h2>TEMA 2 · Cuentas de Servicio y Configuración del Servidor</h2>
+      <p>Configuración segura de instancias SQL Server para producción</p>
+    </div>
+  </div>
+
+  <div class="infografia-hero">
+    <div>
+      <div class="infografia-title">Servidores seguros desde la configuración</div>
+      <div class="infografia-subtitle">Las cuentas de servicio y la configuración de red son la primera línea de defensa. Una instancia mal configurada expone toda la base de datos institucional.</div>
+    </div>
+    <div class="infografia-visual">
+      <div class="info-pill"><div class="dot" style="background:#ff6b9d"></div>Cuentas dedicadas por servicio</div>
+      <div class="info-pill"><div class="dot" style="background:#f48fb1"></div>Monitoreo de instancias</div>
+      <div class="info-pill"><div class="dot" style="background:#ce93d8"></div>Solo protocolos seguros</div>
+      <div class="info-pill"><div class="dot" style="background:#ef9a9a"></div>Least privilege en servicios</div>
+    </div>
+  </div>
+
+  <div class="points-grid">
+    <div class="point-card">
+      <div class="point-icon">🔧</div>
+      <div class="point-num">Config 01</div>
+      <h3>Cuentas de Servicio</h3>
+      <p>Cada servicio de SQL Server (Motor, Agent, SSRS) debe ejecutarse con una cuenta dedicada de bajo privilegio, nunca con Administrator o SYSTEM.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">📊</div>
+      <div class="point-num">Config 02</div>
+      <h3>Monitoreo Administrativo</h3>
+      <p>Consultas a DMVs (Dynamic Management Views) permiten verificar el estado de instancias, conexiones activas y uso de recursos en tiempo real.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🌐</div>
+      <div class="point-num">Config 03</div>
+      <h3>Protocolos de Red Seguros</h3>
+      <p>Habilitar solo TCP/IP con SSL/TLS y deshabilitar Named Pipes cuando no sea necesario. Cifrar las conexiones en tránsito hacia GradosTítulos.</p>
+    </div>
+  </div>
+
+  <div class="projects-section" style="margin-top:32px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--c)">⚡ Proyectos del Tema 2</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P1</div>
+          <div>
+            <div class="proj-title">Configuración segura de servicios SQL Server</div>
+            <span class="proj-tag">Cuentas de Servicio</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block">
+            <div class="proj-block-label">📋 Enunciado</div>
+            <p>Configure cuentas de servicio específicas para SQL Server y SQL Server Agent en la base de datos GradosTítulos en producción.</p>
+          </div>
+          <div class="proj-block">
+            <div class="proj-block-label">🎯 Justificación</div>
+            <p>Las cuentas dedicadas limitan el impacto de una brecha. Si el servicio es comprometido, el daño se contiene solo al contexto de esa cuenta.</p>
+          </div>
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- Verificar cuenta bajo la que corre SQL Server</span>
+<span class="kw">SELECT</span> servicename, service_account,
+       status_desc, startup_type_desc
+<span class="kw">FROM</span> sys.dm_server_services;
+
+<span class="cm">-- Ver configuración de seguridad del servidor</span>
+<span class="kw">EXEC</span> sp_configure <span class="str">'show advanced options'</span>, <span class="val">1</span>;
+<span class="kw">RECONFIGURE</span>;
+<span class="kw">EXEC</span> sp_configure <span class="str">'Ole Automation Procedures'</span>, <span class="val">0</span>;
+<span class="kw">EXEC</span> sp_configure <span class="str">'xp_cmdshell'</span>, <span class="val">0</span>;
+<span class="kw">RECONFIGURE</span>;
+
+<span class="cm">-- Deshabilitar SA login por seguridad</span>
+<span class="kw">ALTER</span> <span class="fn">LOGIN</span> sa <span class="kw">DISABLE</span>;
+<span class="kw">ALTER</span> <span class="fn">LOGIN</span> sa <span class="kw">WITH</span> NAME = sa_disabled;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ SA deshabilitado</span>
+          <span class="gp-badge">✅ xp_cmdshell desactivado</span>
+          <span class="gp-badge">✅ Superficie de ataque mínima</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P2</div>
+          <div>
+            <div class="proj-title">Monitoreo de servicios críticos del servidor</div>
+            <span class="proj-tag">DMV · Monitoreo</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block">
+            <div class="proj-block-label">📋 Enunciado</div>
+            <p>Implemente consultas administrativas para verificar el estado de instancias SQL Server relacionadas con GradosTítulos.</p>
+          </div>
+          <div class="proj-block">
+            <div class="proj-block-label">🎯 Justificación</div>
+            <p>Los DMVs exponen el estado interno del motor en tiempo real, permitiendo detectar conexiones sospechosas, bloqueos y cuellos de botella.</p>
+          </div>
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- Conexiones activas a GradosTitulos</span>
+<span class="kw">SELECT</span> s.session_id, s.login_name,
+       s.host_name, s.program_name,
+       s.status, s.last_request_start_time
+<span class="kw">FROM</span> sys.dm_exec_sessions s
+<span class="kw">WHERE</span> s.database_id = DB_ID(<span class="str">'GradosTitulos'</span>)
+<span class="kw">ORDER BY</span> s.last_request_start_time <span class="kw">DESC</span>;
+
+<span class="cm">-- Verificar estado de servicios</span>
+<span class="kw">SELECT</span> servicename, status_desc,
+       process_id, service_account
+<span class="kw">FROM</span> sys.dm_server_services
+<span class="kw">WHERE</span> status_desc = <span class="str">'Running'</span>;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ DMVs para monitoreo</span>
+          <span class="gp-badge">✅ Visibilidad de sesiones</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P3</div>
+          <div>
+            <div class="proj-title">Configuración de protocolos de red seguros</div>
+            <span class="proj-tag">Red · TLS/SSL</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block">
+            <div class="proj-block-label">📋 Enunciado</div>
+            <p>Configure la instancia SQL Server para permitir únicamente conexiones seguras a la base de datos GradosTítulos.</p>
+          </div>
+          <div class="proj-block">
+            <div class="proj-block-label">🎯 Justificación</div>
+            <p>Forzar el cifrado en tránsito protege contra ataques de intercepción (man-in-the-middle) en la red institucional.</p>
+          </div>
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- Verificar si el cifrado está forzado</span>
+<span class="kw">SELECT</span> encrypt_option, net_transport,
+       client_net_address, auth_scheme
+<span class="kw">FROM</span> sys.dm_exec_connections
+<span class="kw">WHERE</span> session_id = @@SPID;
+
+<span class="cm">-- Verificar certificado instalado</span>
+<span class="kw">SELECT</span> subject, expiry_date,
+       thumbprint, pvt_key_encryption_type_desc
+<span class="kw">FROM</span> sys.certificates
+<span class="kw">WHERE</span> name <span class="kw">LIKE</span> <span class="str">'%SQL%'</span>;
+
+<span class="cm">-- Forzar cifrado via SQL Config Manager (GUI)</span>
+<span class="cm">-- SQL Server Network Config > Protocols > Force Encryption = YES</span></div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ TLS forzado</span>
+          <span class="gp-badge">✅ Cifrado en tránsito</span>
+          <span class="gp-badge">✅ Certificado SSL</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TEMA 3: ROLES -->
+<!-- ═══════════════════════════════════════════════ -->
+<section id="t3" class="infografia-section s3">
+  <div class="section-header">
+    <div class="section-icon">🎭</div>
+    <div>
+      <h2>TEMA 3 · Creación de Roles Fijos y Personalizados</h2>
+      <p>Gestión granular del acceso mediante roles jerárquicos</p>
+    </div>
+  </div>
+
+  <div class="infografia-hero">
+    <div>
+      <div class="infografia-title">Roles: el arte de organizar permisos</div>
+      <div class="infografia-subtitle">En lugar de asignar permisos usuario por usuario, los roles agrupan privilegios y se asignan como un bloque. Más fácil de mantener, auditar y escalar.</div>
+    </div>
+    <div class="infografia-visual">
+      <div class="info-pill"><div class="dot" style="background:#43d9ad"></div>Roles por esquema</div>
+      <div class="info-pill"><div class="dot" style="background:#26a69a"></div>Roles para evaluadores</div>
+      <div class="info-pill"><div class="dot" style="background:#80cbc4"></div>Jerarquía: Operador→Supervisor→Admin</div>
+      <div class="info-pill"><div class="dot" style="background:#4db6ac"></div>db_owner solo para DBA</div>
+    </div>
+  </div>
+
+  <div class="points-grid">
+    <div class="point-card">
+      <div class="point-icon">📁</div>
+      <div class="point-num">Rol 01</div>
+      <h3>Roles por Esquema</h3>
+      <p>Diseñar roles para los esquemas: Catalogo, Academico, Tramite, Evaluacion y Documento. Cada rol tiene exactamente los permisos que su esquema requiere.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🔎</div>
+      <div class="point-num">Rol 02</div>
+      <h3>Roles para Evaluadores</h3>
+      <p>Los evaluadores de tesis pueden consultar y registrar observaciones, pero no modificar información académica. Un rol READ + INSERT limitado resuelve esto.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">📊</div>
+      <div class="point-num">Rol 03</div>
+      <h3>Jerarquía de Roles</h3>
+      <p>Operador (solo lectura) → Supervisor (lectura + escritura) → Administrador (control total del sistema de grados). Herencia de permisos por membresía.</p>
+    </div>
+  </div>
+
+  <div class="projects-section" style="margin-top:32px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--c)">⚡ Proyectos del Tema 3</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P1</div>
+          <div>
+            <div class="proj-title">Roles para el proceso de grados y títulos (por esquemas)</div>
+            <span class="proj-tag">Roles Personalizados</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Crear roles por esquema</span>
+<span class="kw">CREATE</span> ROLE rol_catalogo;
+<span class="kw">CREATE</span> ROLE rol_academico;
+<span class="kw">CREATE</span> ROLE rol_tramite;
+<span class="kw">CREATE</span> ROLE rol_evaluacion;
+<span class="kw">CREATE</span> ROLE rol_documento;
+
+<span class="cm">-- Asignar permisos por esquema</span>
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Catalogo   <span class="kw">TO</span> rol_catalogo;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Academico  <span class="kw">TO</span> rol_academico;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span>, INSERT, UPDATE
+    <span class="kw">ON</span> SCHEMA::Tramite    <span class="kw">TO</span> rol_tramite;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span>, INSERT
+    <span class="kw">ON</span> SCHEMA::Evaluacion <span class="kw">TO</span> rol_evaluacion;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span>, INSERT, UPDATE
+    <span class="kw">ON</span> SCHEMA::Documento  <span class="kw">TO</span> rol_documento;
+
+<span class="cm">-- Asignar rol a usuario</span>
+<span class="kw">ALTER</span> ROLE rol_tramite <span class="kw">ADD</span> MEMBER usuario_tramite;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Separación por esquema</span>
+          <span class="gp-badge">✅ Permisos mínimos</span>
+          <span class="gp-badge">✅ Fácil mantenimiento</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P2</div>
+          <div>
+            <div class="proj-title">Roles para evaluadores de tesis</div>
+            <span class="proj-tag">Rol Especializado</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Rol para evaluadores: consultan y registran</span>
+<span class="kw">CREATE</span> ROLE rol_evaluador_tesis;
+
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Academico  <span class="kw">TO</span> rol_evaluador_tesis;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Evaluacion <span class="kw">TO</span> rol_evaluador_tesis;
+<span class="kw">GRANT</span> INSERT <span class="kw">ON</span> Evaluacion.Observacion <span class="kw">TO</span> rol_evaluador_tesis;
+
+<span class="cm">-- Bloquear modificación de datos académicos</span>
+<span class="kw">DENY</span> UPDATE, DELETE <span class="kw">ON</span> SCHEMA::Academico
+    <span class="kw">TO</span> rol_evaluador_tesis;
+
+<span class="kw">ALTER</span> ROLE rol_evaluador_tesis
+    <span class="kw">ADD</span> MEMBER evaluador_tesis1;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ DENY sobre escritura académica</span>
+          <span class="gp-badge">✅ INSERT solo en observaciones</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P3</div>
+          <div>
+            <div class="proj-title">Administración de roles jerárquicos</div>
+            <span class="proj-tag">Jerarquía de Roles</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Nivel 1: Operador (solo lectura)</span>
+<span class="kw">CREATE</span> ROLE rol_operador;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> DATABASE::GradosTitulos <span class="kw">TO</span> rol_operador;
+
+<span class="cm">-- Nivel 2: Supervisor (hereda operador + escribe)</span>
+<span class="kw">CREATE</span> ROLE rol_supervisor;
+<span class="kw">ALTER</span> ROLE rol_supervisor <span class="kw">ADD</span> MEMBER rol_operador;
+<span class="kw">GRANT</span> INSERT, UPDATE <span class="kw">ON</span> SCHEMA::Tramite <span class="kw">TO</span> rol_supervisor;
+
+<span class="cm">-- Nivel 3: Administrador (control total)</span>
+<span class="kw">CREATE</span> ROLE rol_administrador;
+<span class="kw">ALTER</span> ROLE rol_administrador <span class="kw">ADD</span> MEMBER rol_supervisor;
+<span class="kw">GRANT</span> CONTROL <span class="kw">ON</span> DATABASE::GradosTitulos
+    <span class="kw">TO</span> rol_administrador;
+
+<span class="cm">-- Asignar usuarios a roles</span>
+<span class="kw">ALTER</span> ROLE rol_operador    <span class="kw">ADD</span> MEMBER op_juan;
+<span class="kw">ALTER</span> ROLE rol_supervisor  <span class="kw">ADD</span> MEMBER sup_maria;
+<span class="kw">ALTER</span> ROLE rol_administrador <span class="kw">ADD</span> MEMBER dba_carlos;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Herencia de roles</span>
+          <span class="gp-badge">✅ Escalabilidad</span>
+          <span class="gp-badge">✅ Fácil auditoría</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TEMA 4: GRANT DENY REVOKE -->
+<!-- ═══════════════════════════════════════════════ -->
+<section id="t4" class="infografia-section s4">
+  <div class="section-header">
+    <div class="section-icon">🛡️</div>
+    <div>
+      <h2>TEMA 4 · Control de Acceso: GRANT, DENY y REVOKE</h2>
+      <p>Las tres instrucciones fundamentales del control de permisos en SQL Server</p>
+    </div>
+  </div>
+
+  <div class="infografia-hero">
+    <div>
+      <div class="infografia-title">Tres verbos, control total</div>
+      <div class="infografia-subtitle">GRANT otorga permisos · DENY los bloquea explícitamente (supera a GRANT) · REVOKE elimina lo que se dio o denegó. Juntos forman el sistema de control de acceso discrecional (DAC).</div>
+    </div>
+    <div class="infografia-visual">
+      <div class="info-pill"><div class="dot" style="background:#f9a825"></div>GRANT → Permite acceso</div>
+      <div class="info-pill"><div class="dot" style="background:#fb8c00"></div>DENY → Bloquea siempre</div>
+      <div class="info-pill"><div class="dot" style="background:#ffd54f"></div>REVOKE → Elimina permiso</div>
+      <div class="info-pill"><div class="dot" style="background:#ffe082"></div>DENY > GRANT en jerarquía</div>
+    </div>
+  </div>
+
+  <div class="points-grid">
+    <div class="point-card">
+      <div class="point-icon">✅</div>
+      <div class="point-num">Verbo 01</div>
+      <h3>GRANT</h3>
+      <p>Otorga permisos específicos a un usuario o rol. Puede incluir WITH GRANT OPTION para que el usuario pueda a su vez conceder ese permiso a otros.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🚫</div>
+      <div class="point-num">Verbo 02</div>
+      <h3>DENY</h3>
+      <p>Deniega explícitamente un permiso. Tiene prioridad sobre GRANT, incluso si el usuario pertenece a un rol que tiene el permiso. Es la restricción más fuerte.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">↩️</div>
+      <div class="point-num">Verbo 03</div>
+      <h3>REVOKE</h3>
+      <p>Elimina un permiso previamente otorgado (GRANT) o una denegación (DENY). Deja el permiso en estado neutro: ni permitido ni denegado explícitamente.</p>
+    </div>
+  </div>
+
+  <div class="projects-section" style="margin-top:32px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--c)">⚡ Proyectos del Tema 4</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P1</div>
+          <div>
+            <div class="proj-title">Operadores consultan estudiantes, sin modificar</div>
+            <span class="proj-tag">GRANT SELECT</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Otorgar solo SELECT al operador</span>
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Academico <span class="kw">TO</span> rol_operador;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> SCHEMA::Catalogo  <span class="kw">TO</span> rol_operador;
+
+<span class="cm">-- Denegar explícitamente cualquier modificación</span>
+<span class="kw">DENY</span> INSERT, UPDATE, DELETE
+    <span class="kw">ON</span> SCHEMA::Academico <span class="kw">TO</span> rol_operador;
+
+<span class="cm">-- Verificar permisos asignados</span>
+<span class="kw">SELECT</span> dp.name, p.permission_name,
+       p.state_desc, p.class_desc
+<span class="kw">FROM</span> sys.database_permissions p
+<span class="kw">JOIN</span> sys.database_principals dp
+    <span class="kw">ON</span> p.grantee_principal_id = dp.principal_id
+<span class="kw">WHERE</span> dp.name = <span class="str">'rol_operador'</span>;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ SELECT only para operadores</span>
+          <span class="gp-badge">✅ DENY DML explícito</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P2</div>
+          <div>
+            <div class="proj-title">Restricción de acceso a resoluciones y diplomas</div>
+            <span class="proj-tag">DENY · Documentos</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Solo la Oficina puede modificar documentos oficiales</span>
+<span class="kw">GRANT</span> INSERT, UPDATE, DELETE
+    <span class="kw">ON</span> SCHEMA::Documento <span class="kw">TO</span> rol_oficina_grados;
+
+<span class="cm">-- Denegar a todos los demás</span>
+<span class="kw">DENY</span> INSERT, UPDATE, DELETE
+    <span class="kw">ON</span> SCHEMA::Documento <span class="kw">TO</span> rol_operador;
+<span class="kw">DENY</span> INSERT, UPDATE, DELETE
+    <span class="kw">ON</span> SCHEMA::Documento <span class="kw">TO</span> rol_evaluador_tesis;
+
+<span class="cm">-- Solo SELECT para los demás roles</span>
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> Documento.Resolucion
+    <span class="kw">TO</span> rol_operador;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> Documento.Diploma
+    <span class="kw">TO</span> rol_operador;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Control por tabla</span>
+          <span class="gp-badge">✅ DENY a otros roles</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P3</div>
+          <div>
+            <div class="proj-title">Revocación de permisos temporales de auditor externo</div>
+            <span class="proj-tag">REVOKE · Temporal</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Otorgar acceso temporal al auditor</span>
+<span class="kw">CREATE</span> <span class="fn">USER</span> auditor_externo <span class="kw">FOR</span> <span class="fn">LOGIN</span> auditor_ext;
+<span class="kw">GRANT</span> <span class="fn">SELECT</span> <span class="kw">ON</span> DATABASE::GradosTitulos
+    <span class="kw">TO</span> auditor_externo;
+
+<span class="cm">-- Después de 1 semana: revocar acceso</span>
+<span class="kw">REVOKE</span> <span class="fn">SELECT</span> <span class="kw">ON</span> DATABASE::GradosTitulos
+    <span class="kw">FROM</span> auditor_externo;
+
+<span class="cm">-- Deshabilitar login</span>
+<span class="kw">ALTER</span> <span class="fn">LOGIN</span> auditor_ext <span class="kw">DISABLE</span>;
+
+<span class="cm">-- Eliminar usuario de la BD</span>
+<span class="kw">DROP</span> <span class="fn">USER</span> auditor_externo;
+
+<span class="cm">-- Verificar que no queden permisos</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> sys.database_permissions
+<span class="kw">WHERE</span> grantee_principal_id =
+    USER_ID(<span class="str">'auditor_externo'</span>);</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Acceso temporal controlado</span>
+          <span class="gp-badge">✅ Limpieza posterior</span>
+          <span class="gp-badge">✅ Verificación final</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TEMA 5: CIFRADO -->
+<!-- ═══════════════════════════════════════════════ -->
+<section id="t5" class="infografia-section s5">
+  <div class="section-header">
+    <div class="section-icon">🔒</div>
+    <div>
+      <h2>TEMA 5 · Cifrado y Protección de Datos</h2>
+      <p>TDE (Transparent Data Encryption) y Always Encrypted</p>
+    </div>
+  </div>
+
+  <div class="infografia-hero">
+    <div>
+      <div class="infografia-title">Datos cifrados: en reposo y en uso</div>
+      <div class="infografia-subtitle">TDE cifra los archivos físicos (.mdf, .ldf, backups). Always Encrypted cifra los datos a nivel de columna y ni el DBA puede verlos en texto plano.</div>
+    </div>
+    <div class="infografia-visual">
+      <div class="info-pill"><div class="dot" style="background:#4cc9f0"></div>TDE → Archivos físicos</div>
+      <div class="info-pill"><div class="dot" style="background:#0288d1"></div>Always Encrypted → Columnas</div>
+      <div class="info-pill"><div class="dot" style="background:#80deea"></div>Cifrado en reposo</div>
+      <div class="info-pill"><div class="dot" style="background:#26c6da"></div>DBA no ve datos sensibles</div>
+    </div>
+  </div>
+
+  <div class="points-grid">
+    <div class="point-card">
+      <div class="point-icon">🗄️</div>
+      <div class="point-num">Cifrado 01</div>
+      <h3>TDE · Datos en Reposo</h3>
+      <p>Transparent Data Encryption cifra automáticamente toda la base de datos a nivel de página. Protege los archivos físicos sin cambiar las consultas T-SQL.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🔐</div>
+      <div class="point-num">Cifrado 02</div>
+      <h3>Always Encrypted</h3>
+      <p>Cifra columnas específicas con claves que solo el cliente conoce. El servidor solo ve datos cifrados, protegiendo incluso de administradores malintencionados.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🛡️</div>
+      <div class="point-num">Cifrado 03</div>
+      <h3>Casos de Uso</h3>
+      <p>DNI, correo y teléfono de estudiantes: Always Encrypted. Toda la BD GradosTítulos en producción: TDE. Información de jurados y asesores: Always Encrypted.</p>
+    </div>
+  </div>
+
+  <div class="projects-section" style="margin-top:32px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--c)">⚡ Proyectos del Tema 5</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P1</div>
+          <div>
+            <div class="proj-title">Implementación de TDE para GradosTítulos</div>
+            <span class="proj-tag">TDE · Cifrado Global</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- 1. Crear master key en master</span>
+<span class="kw">USE</span> master;
+<span class="kw">CREATE</span> MASTER KEY ENCRYPTION
+    BY PASSWORD = <span class="str">'M@sterK3y$2024!'</span>;
+
+<span class="cm">-- 2. Crear certificado para TDE</span>
+<span class="kw">CREATE</span> CERTIFICATE CertTDE_GradosTitulos
+    WITH SUBJECT = <span class="str">'TDE GradosTitulos UPLA 2024'</span>;
+
+<span class="cm">-- 3. Crear DEK (Database Encryption Key)</span>
+<span class="kw">USE</span> GradosTitulos;
+<span class="kw">CREATE</span> DATABASE ENCRYPTION KEY
+    WITH ALGORITHM = AES_256
+    ENCRYPTION BY SERVER CERTIFICATE
+        CertTDE_GradosTitulos;
+
+<span class="cm">-- 4. Activar TDE</span>
+<span class="kw">ALTER</span> DATABASE GradosTitulos
+    <span class="kw">SET</span> ENCRYPTION <span class="kw">ON</span>;
+
+<span class="cm">-- 5. Verificar estado del cifrado</span>
+<span class="kw">SELECT</span> db_name(database_id), encryption_state_desc,
+       percent_complete, key_algorithm, key_length
+<span class="kw">FROM</span> sys.dm_database_encryption_keys;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ AES-256</span>
+          <span class="gp-badge">✅ Backup del certificado</span>
+          <span class="gp-badge">✅ Transparente para queries</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P2</div>
+          <div>
+            <div class="proj-title">Protección de datos personales: DNI, correo, teléfono</div>
+            <span class="proj-tag">Always Encrypted</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="cm">-- Always Encrypted se configura desde SSMS</span>
+<span class="cm">-- Pero verificamos las columnas cifradas:</span>
+<span class="kw">USE</span> GradosTitulos;
+
+<span class="cm">-- Ver columnas con Always Encrypted activo</span>
+<span class="kw">SELECT</span> c.name <span class="kw">AS</span> columna,
+       t.name <span class="kw">AS</span> tipo,
+       cek.name <span class="kw">AS</span> clave_columna,
+       c.encryption_type_desc
+<span class="kw">FROM</span> sys.columns c
+<span class="kw">JOIN</span> sys.types t <span class="kw">ON</span> c.user_type_id = t.user_type_id
+<span class="kw">JOIN</span> sys.column_encryption_keys cek
+    <span class="kw">ON</span> c.column_encryption_key_id = cek.column_encryption_key_id
+<span class="kw">WHERE</span> c.column_encryption_key_id <span class="kw">IS NOT NULL</span>;
+
+<span class="cm">-- Columnas a cifrar: DNI, CorreoElectronico, Telefono</span>
+<span class="cm">-- Tipo: RANDOMIZED (mayor seguridad, no se puede buscar)</span>
+<span class="cm">-- DETERMINISTIC (se puede buscar por igualdad)</span></div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ DNI → RANDOMIZED</span>
+          <span class="gp-badge">✅ Email → DETERMINISTIC</span>
+          <span class="gp-badge">✅ DBA no ve plaintext</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P3</div>
+          <div>
+            <div class="proj-title">Cifrado de información de jurados y asesores</div>
+            <span class="proj-tag">Datos Sensibles</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Crear tabla con columnas cifradas para jurados</span>
+<span class="kw">CREATE</span> TABLE Academico.Jurado (
+    id_jurado    INT IDENTITY PRIMARY KEY,
+    nombres      NVARCHAR(<span class="val">100</span>) <span class="kw">NOT NULL</span>,
+    dni          NVARCHAR(<span class="val">8</span>)
+        ENCRYPTED WITH (
+            ENCRYPTION_TYPE = RANDOMIZED,
+            ALGORITHM = <span class="str">'AEAD_AES_256_CBC_HMAC_SHA_256'</span>,
+            COLUMN_ENCRYPTION_KEY = CEK_Jurado
+        ),
+    correo       NVARCHAR(<span class="val">150</span>)
+        ENCRYPTED WITH (
+            ENCRYPTION_TYPE = DETERMINISTIC,
+            ALGORITHM = <span class="str">'AEAD_AES_256_CBC_HMAC_SHA_256'</span>,
+            COLUMN_ENCRYPTION_KEY = CEK_Jurado
+        )
+);
+
+<span class="cm">-- Verificar respaldo del certificado master</span>
+<span class="kw">BACKUP</span> CERTIFICATE CertTDE_GradosTitulos
+    TO FILE = <span class="str">'C:\Backup\CertTDE_2024.cer'</span>
+    WITH PRIVATE KEY (
+        FILE = <span class="str">'C:\Backup\CertTDE_2024.pvk'</span>,
+        ENCRYPTION BY PASSWORD = <span class="str">'Bkp@Cert$2024!'</span>
+    );</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ AEAD_AES_256</span>
+          <span class="gp-badge">✅ Backup del certificado</span>
+          <span class="gp-badge">✅ Tabla protegida</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TEMA 6: AUDITORIA -->
+<!-- ═══════════════════════════════════════════════ -->
+<section id="t6" class="infografia-section s6">
+  <div class="section-header">
+    <div class="section-icon">📋</div>
+    <div>
+      <h2>TEMA 6 · Auditoría y Monitoreo con SQL Server Audit</h2>
+      <p>Registro de eventos de seguridad y cambios en GradosTítulos</p>
+    </div>
+  </div>
+
+  <div class="infografia-hero">
+    <div>
+      <div class="infografia-title">Nada pasa desapercibido</div>
+      <div class="infografia-subtitle">SQL Server Audit registra automáticamente inicios de sesión, cambios de permisos, operaciones DML y acceso a datos sensibles. Esencial para cumplimiento normativo e investigación forense.</div>
+    </div>
+    <div class="infografia-visual">
+      <div class="info-pill"><div class="dot" style="background:#ef8354"></div>Accesos a la BD</div>
+      <div class="info-pill"><div class="dot" style="background:#e63946"></div>DML en tablas críticas</div>
+      <div class="info-pill"><div class="dot" style="background:#f4a261"></div>Cambios de permisos</div>
+      <div class="info-pill"><div class="dot" style="background:#e9c46a"></div>Creación de usuarios</div>
+    </div>
+  </div>
+
+  <div class="points-grid">
+    <div class="point-card">
+      <div class="point-icon">🔍</div>
+      <div class="point-num">Audit 01</div>
+      <h3>Server Audit</h3>
+      <p>Se configura a nivel de instancia y define dónde se guardan los registros (archivo, log de Windows o tabla). Es el contenedor principal de la auditoría.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">📝</div>
+      <div class="point-num">Audit 02</div>
+      <h3>Database Audit Specification</h3>
+      <p>Define qué eventos auditar dentro de la base de datos GradosTítulos: SELECT, INSERT, UPDATE, DELETE sobre tablas específicas o esquemas completos.</p>
+    </div>
+    <div class="point-card">
+      <div class="point-icon">🔔</div>
+      <div class="point-num">Audit 03</div>
+      <h3>Server Audit Specification</h3>
+      <p>Captura eventos a nivel de servidor: login fallido, login exitoso, cambios de configuración, creación/eliminación de logins y cambios de permisos de servidor.</p>
+    </div>
+  </div>
+
+  <div class="projects-section" style="margin-top:32px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--c)">⚡ Proyectos del Tema 6</div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P1</div>
+          <div>
+            <div class="proj-title">Auditoría de accesos a la base de datos</div>
+            <span class="proj-tag">Server Audit</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> master;
+<span class="cm">-- 1. Crear el Server Audit</span>
+<span class="kw">CREATE</span> SERVER AUDIT Audit_GradosTitulos
+    TO FILE (
+        FILEPATH = <span class="str">'C:\AuditLogs\'</span>,
+        MAXSIZE = <span class="val">100</span> MB,
+        MAX_ROLLOVER_FILES = <span class="val">10</span>,
+        RESERVE_DISK_SPACE = OFF
+    )
+    WITH (
+        QUEUE_DELAY = <span class="val">1000</span>,
+        ON_FAILURE = CONTINUE
+    );
+<span class="kw">ALTER</span> SERVER AUDIT Audit_GradosTitulos <span class="kw">WITH</span> (STATE = <span class="kw">ON</span>);
+
+<span class="cm">-- 2. Server Audit Specification: logins</span>
+<span class="kw">CREATE</span> SERVER AUDIT SPECIFICATION
+    AuditSpec_Logins
+    FOR SERVER AUDIT Audit_GradosTitulos
+    ADD (SUCCESSFUL_LOGIN_GROUP),
+    ADD (FAILED_LOGIN_GROUP),
+    ADD (LOGOUT_GROUP)
+    WITH (STATE = <span class="kw">ON</span>);
+
+<span class="cm">-- 3. Consultar el log de auditoría</span>
+<span class="kw">SELECT</span> event_time, action_id,
+       server_principal_name, database_name,
+       statement, succeeded
+<span class="kw">FROM</span> fn_get_audit_file(
+    <span class="str">'C:\AuditLogs\Audit_GradosTitulos*.sqlaudit'</span>,
+    DEFAULT, DEFAULT)
+<span class="kw">ORDER BY</span> event_time <span class="kw">DESC</span>;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Rollover automático</span>
+          <span class="gp-badge">✅ Logins exitosos y fallidos</span>
+          <span class="gp-badge">✅ Trazabilidad completa</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P2</div>
+          <div>
+            <div class="proj-title">Auditoría de modificaciones en trámites académicos</div>
+            <span class="proj-tag">Database Audit Spec</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Auditar INSERT, UPDATE, DELETE en esquema Tramite</span>
+<span class="kw">CREATE</span> DATABASE AUDIT SPECIFICATION
+    DBAuditSpec_Tramites
+    FOR SERVER AUDIT Audit_GradosTitulos
+    ADD (INSERT <span class="kw">ON</span> SCHEMA::Tramite
+         BY PUBLIC),
+    ADD (UPDATE <span class="kw">ON</span> SCHEMA::Tramite
+         BY PUBLIC),
+    ADD (DELETE <span class="kw">ON</span> SCHEMA::Tramite
+         BY PUBLIC)
+    WITH (STATE = <span class="kw">ON</span>);
+
+<span class="cm">-- Consultar modificaciones en Tramite</span>
+<span class="kw">SELECT</span> event_time,
+       server_principal_name <span class="kw">AS</span> usuario,
+       action_id <span class="kw">AS</span> operacion,
+       object_name <span class="kw">AS</span> tabla,
+       statement
+<span class="kw">FROM</span> fn_get_audit_file(
+    <span class="str">'C:\AuditLogs\*.sqlaudit'</span>,
+    DEFAULT, DEFAULT)
+<span class="kw">WHERE</span> schema_name = <span class="str">'Tramite'</span>
+  <span class="kw">AND</span> action_id <span class="kw">IN</span> (<span class="str">'IN'</span>, <span class="str">'UP'</span>, <span class="str">'DL'</span>)
+<span class="kw">ORDER BY</span> event_time <span class="kw">DESC</span>;</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ INSERT/UPDATE/DELETE auditados</span>
+          <span class="gp-badge">✅ BY PUBLIC (todos los usuarios)</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="proj-num">P3</div>
+          <div>
+            <div class="proj-title">Sistema integral de auditoría institucional</div>
+            <span class="proj-tag">Auditoría Completa</span>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="proj-block full">
+            <div class="proj-block-label">💻 Script T-SQL</div>
+            <div class="code-block"><span class="kw">USE</span> master;
+<span class="cm">-- Auditar eventos críticos de servidor</span>
+<span class="kw">CREATE</span> SERVER AUDIT SPECIFICATION
+    AuditSpec_AdminEvents
+    FOR SERVER AUDIT Audit_GradosTitulos
+    ADD (AUDIT_CHANGE_GROUP),          <span class="cm">-- cambios en auditoría</span>
+    ADD (SERVER_PERMISSION_CHANGE_GROUP), <span class="cm">-- cambios permisos</span>
+    ADD (SERVER_PRINCIPAL_CHANGE_GROUP),  <span class="cm">-- crear/eliminar logins</span>
+    ADD (SERVER_OBJECT_CHANGE_GROUP)      <span class="cm">-- objetos de servidor</span>
+    WITH (STATE = <span class="kw">ON</span>);
+
+<span class="kw">USE</span> GradosTitulos;
+<span class="cm">-- Auditar creación/eliminación de objetos en BD</span>
+<span class="kw">CREATE</span> DATABASE AUDIT SPECIFICATION
+    DBAuditSpec_Integral
+    FOR SERVER AUDIT Audit_GradosTitulos
+    ADD (DATABASE_OBJECT_CHANGE_GROUP), <span class="cm">-- DDL en objetos</span>
+    ADD (DATABASE_PERMISSION_CHANGE_GROUP), <span class="cm">-- permisos BD</span>
+    ADD (USER_CHANGE_PASSWORD_GROUP),   <span class="cm">-- cambios de clave</span>
+    ADD (SELECT <span class="kw">ON</span> Documento.Resolucion BY PUBLIC),
+    ADD (SELECT <span class="kw">ON</span> Documento.Diploma    BY PUBLIC)
+    WITH (STATE = <span class="kw">ON</span>);</div>
+          </div>
+        </div>
+        <div class="good-practices">
+          <span class="gp-badge">✅ Cambios de permisos auditados</span>
+          <span class="gp-badge">✅ Creación de usuarios registrada</span>
+          <span class="gp-badge">✅ Acceso a diplomas trazado</span>
+          <span class="gp-badge">✅ Modificaciones DDL monitoreadas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div style="font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:6px">🔐 Semana 11 · Seguridad y Control de Acceso</div>
+  <div>Base de Datos II · Universidad Peruana Los Andes · Facultad de Ingeniería</div>
+  <div style="margin-top:4px">Escuela Profesional de Ingeniería de Sistemas y Computación</div>
+  <div style="margin-top:8px;opacity:.6">Docente: <strong style="color:#fff">Mg. Ing. Raúl Fernández Bejarano</strong> · BD: GradosTítulos · SQL Server</div>
+</footer>
+
+<script>
+  // Sticky nav active link
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sticky-nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+</body>
+</html>
